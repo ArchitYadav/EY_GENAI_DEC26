@@ -385,7 +385,7 @@ function renderLevel(id){
     L.quiz.map((q,i)=>{const r=st.quiz["q"+i]||{};return `<div class="q ${r.correct?"solved":""}" data-q="${i}"><div class="stem">${i+1}. ${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt ${r.correct&&j===q.a?"yes":""}" data-o="${j}" ${r.correct?"disabled":""}>${o}</button>`).join("")}</div><div class="why">💡 ${q.w}</div></div>`}).join("")+`</section>`;
   }
   const lab=L.lab, labId=id;
-  html+=`<section class="sec lab"><h2>🧪 Lab mission <span class="tag">basic 100 · stretch 150</span></h2><p class="sub">Run in <b>Terminal (Labs)</b> on your lab desktop. The lab prints your proof code.</p>${cmd(lab.cmd)}
+  html+=`<section class="sec lab"><h2>🧪 Lab mission <span class="tag">basic 100 · stretch 150</span></h2><p class="sub">1) Run the command in the VS Code terminal. 2) When it says PASSED, select the proof code → right-click → Copy. 3) Paste it below → Verify.</p>${cmd(lab.cmd)}
    <div class="tiers">
     <div class="tier ${st.lab_basic?"done":""}"><h3>🟢 Basic</h3><p>${lab.basic}</p>${st.lab_basic?`<b style="color:var(--green)">✓ Verified</b>`:`<div class="in"><input type="text" id="pb" placeholder="${labId}B-XXXXX"><button class="btn primary" id="vb">Verify</button></div>`}</div>
     ${lab.stretch?`<div class="tier ${st.lab_stretch?"done":""}"><h3>💎 Stretch <span class="muted small">for fast movers</span></h3><p>${lab.stretch}</p>${lab.stretch_cmd?cmd(lab.stretch_cmd):""}${st.lab_stretch?`<b style="color:var(--violet)">✓ Verified</b>`:`<div class="in"><input type="text" id="ps" placeholder="${labId}S-XXXXX"><button class="btn" id="vs">Verify</button></div>`}</div>`:""}
