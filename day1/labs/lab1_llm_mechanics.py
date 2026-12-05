@@ -31,11 +31,12 @@ MY_TEMPERATURE = None   # ← put a number
 MY_MAX_TOKENS = None    # ← put a number
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ★ STRETCH CHALLENGE — "Token Budget"  (edit only this prompt)
-# Meridian pays per output token and customers read on mobile. Make the reply:
-#   • 45 output tokens or fewer  • ends naturally (NOT cut off by max_tokens)
-#   • says sorry  • gives one next step via the app OR a call
-# Must pass 3 runs out of 3 at temperature 0.7.
+# ★ EXTRA CHALLENGE (optional) — "Short reply"  (change only this prompt)
+# The bank pays for every word, and customers read on their phone.
+# Change the prompt so the bot's reply:
+#   • is 45 tokens or less          • does not stop halfway
+#   • says sorry                    • tells the customer to use the app or call us
+# Run with --stretch. It runs 3 times; all 3 must pass.
 # ─────────────────────────────────────────────────────────────────────────────
 STRETCH_SYSTEM_PROMPT = "You are a helpful assistant for Meridian Retail Bank."
 

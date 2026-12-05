@@ -101,7 +101,10 @@ $("#file").onchange=async e=>{
 function showErr(m){$("#err").textContent=m;$("#err").style.display="block";}
 function lastAct(p){const t=[p.synced_at?0:0];Object.values(p.labs||{}).forEach(l=>l.ran_at&&t.push(Date.parse(l.ran_at)));Object.values(p.quest||{}).forEach(q=>q&&q.updated_at&&t.push(Date.parse(q.updated_at)));const m=Math.max(...t);return m>0?new Date(m):null;}
 function person(p){
-  const sum={...((p.quest||{}).fn||{}).summary,...((p.quest||{}).an||{}).summary}, labs=p.labs||{};
+  const fn=((p.quest||{}).fn||{}).summary||{}, an=((p.quest||{}).an||{}).summary||{}, labs=p.labs||{}, sum={};
+  LV.forEach(k=>{const x=fn[k]||{}, y=an[k]||{}; if(!fn[k]&&!an[k]) return;
+    const real=(x.cleared&&!x.fast_tracked&&!x.carried)||(y.cleared&&!y.fast_tracked&&!y.carried);
+    sum[k]={cleared:!!(x.cleared||y.cleared), fast_tracked:!real&&!!(x.fast_tracked||y.fast_tracked)};});
   const lv=LV.map(k=>({cleared:!!(sum[k]&&sum[k].cleared),ft:!!(sum[k]&&sum[k].fast_tracked)}));
   let reached=-1; for(let i=0;i<LV.length;i++){if(lv[i].cleared)reached=i;else break;}
   const act=lastAct(p);

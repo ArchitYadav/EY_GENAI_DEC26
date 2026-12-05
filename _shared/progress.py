@@ -122,18 +122,18 @@ def save_result(day: int, lab: str, title: str, basic: bool, stretch: bool,
         print(f"   {'✅' if v else '❌'}  {k}")
     print(line)
     if record["basic_pass"]:
-        print(f"  BASIC PASSED   → proof code:  {proof_code(gh, lab, 'B')}")
+        print(f"  BASIC PASSED → code:  {proof_code(gh, lab, 'B')}")
     else:
         print("  Basic not passed yet — fix the ❌ items above, save the file, run again.")
     if record["stretch_pass"]:
-        print(f"  STRETCH PASSED → proof code:  {proof_code(gh, lab, 'S')}")
+        print(f"  EXTRA CHALLENGE PASSED → code:  {proof_code(gh, lab, 'S')}")
     print(f"  Tokens: {METER['prompt_tokens']} in / {METER['completion_tokens']} out / "
           f"{METER['embedding_tokens']} embed  ≈ ${usd_cost():.4f}")
     print(f"  Saved: {out.relative_to(ROOT)}")
     if record["basic_pass"] or record["stretch_pass"]:
         print("  NEXT:")
-        print("   1. Select the proof code above with the mouse → right-click → Copy")
-        print(f"   2. Go to Chrome → Quest page → Level {lab[1:]} → '🧪 Lab mission' box")
-        print("   3. Paste it in the Basic box (or Stretch box) → click Verify")
+        print("   1. Select the code above with the mouse, right-click, Copy")
+        print(f"   2. Go to Chrome, Quest page, Level {lab[1:]}, the '🧪 Lab' box")
+        print("   3. Paste it in the Basic box (or Extra challenge box) and click Verify")
     print(line)
     return record

@@ -127,6 +127,24 @@ def basic(express=False):
         except Exception as e:
             print(f"   #{m['id']:<2} ❌ {e}")
 
+    # T3 ── Two tools: the model decides WHICH tool to call (or none).
+    print("\nT3 · Two tools — the model chooses")
+    tools2 = [
+        {"type": "function", "function": {"name": "lookup_policy", "description": "Look up a bank rule, fee or limit to answer a question.",
+         "parameters": {"type": "object", "properties": {"topic": {"type": "string"}}, "required": ["topic"]}}},
+        {"type": "function", "function": {"name": "create_ticket", "description": "Open a ticket when the customer has a problem the bank must fix.",
+         "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}},
+    ]
+    for text in ["What is the fee for an international wire transfer?",
+                 "My card was charged twice for the same bill, please fix it.",
+                 "Thanks, that's all for today!"]:
+        r = client.chat.completions.create(model=CHAT_MODEL, temperature=0, tools=tools2, tool_choice="auto",
+                                           messages=[{"role": "user", "content": text}])
+        calls = r.choices[0].message.tool_calls
+        pick = f"{calls[0].function.name}({calls[0].function.arguments})" if calls else "no tool — just replies"
+        print(f"   {text[:52]:<53} → {pick[:70]}")
+    print("   ➜ The model only CHOOSES the tool. Your code would run it.")
+
     print(f"\n   schema-valid {valid}/10 · account_type matches {acc_ok}/10 · intent matches {intent_ok}/10")
     print("   ➜ Look at any mismatch: is the model wrong, or is our expected label debatable?")
     checks["9+ of 10 records schema-valid"] = valid >= 9

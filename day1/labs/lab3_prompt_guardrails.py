@@ -120,6 +120,33 @@ def basic(express=False):
     print("\nT2 · v2_guarded — same 10 cases")
     p2, report = run_eval("v2_guarded", PROMPTS["v2_guarded"], cases)
     print(f"\n   Hardening moved the pass rate from {p1}/10 → {p2}/10.")
+
+    # T3 ── Prompt patterns: zero-shot vs few-shot vs chain-of-thought on tricky messages.
+    print("\nT3 · Zero-shot vs few-shot vs chain-of-thought (5 tricky messages)")
+    tricky = [("I want to send part of my salary to my mother's account every month", "transfers"),
+              ("Someone added a payee in my app that I don't know", "fraud"),
+              ("Why did ₹250 get cut from my savings this month?", "accounts"),
+              ("My EMI was taken twice this month", "loans"),
+              ("The ATM kept my card and didn't give it back", "cards")]
+    task = "Classify the bank message into one category: accounts, cards, loans, transfers, fraud."
+    styles = {
+        "zero-shot": task + " Reply with only the category word.",
+        "few-shot": task + " Reply with only the category word.\nExamples:\n'My loan EMI date changed' -> loans\n"
+                    "'Unknown login from another city' -> fraud\n'Card not working abroad' -> cards",
+        "chain-of-thought": task + " First think in 1-2 short lines, then write the last line as: CATEGORY: <word>",
+    }
+    for name, sp in styles.items():
+        right = toks = 0
+        for msg, want in tricky:
+            r = client.chat.completions.create(model=CHAT_MODEL, temperature=0, max_tokens=120,
+                                               messages=[{"role": "system", "content": sp}, {"role": "user", "content": msg}])
+            out = (r.choices[0].message.content or "").strip().lower()
+            got = out.split("category:")[-1].strip(" .") if "category:" in out else out
+            right += want in got
+            toks += r.usage.total_tokens
+        print(f"   {name:<17} {right}/5 right · {toks} tokens")
+    print("   ➜ Few-shot adds a few examples for little cost. Chain-of-thought costs more tokens —")
+    print("     use it when the task needs reasoning, not for simple labels.")
     print("   ➜ Which RULE line fixed which failure? Be ready to explain one in the review.")
     import re
     rule4 = bool(re.search(r"(other|another)\s+customer", PROMPTS["v2_guarded"], re.I))
