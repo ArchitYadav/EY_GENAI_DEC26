@@ -117,6 +117,8 @@ def basic(express=False):
         note = "express catch-up run"
     else:
         note = input("\n✍  In one line: which setting would you pick for a bank's complaint replies, and why?\n   > ")
+        while len(note.split()) < 6:
+            note = input("   Please write at least 6 words (setting + reason):\n   > ")
     checks["Your recommendation written (6+ words)"] = express or len(note.split()) >= 6
     details.update({"sweep": rows, "recommendation": note})
     return all(checks.values()), checks, details
