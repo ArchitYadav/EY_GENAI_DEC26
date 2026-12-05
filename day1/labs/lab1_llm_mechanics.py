@@ -22,6 +22,15 @@ from _shared.llm import client, CHAT_MODEL, METER, usd_cost  # noqa: E402
 from _shared.progress import save_result                      # noqa: E402
 
 # ─────────────────────────────────────────────────────────────────────────────
+# ✏️ YOUR TURN (basic) — pick the settings for Meridian's complaint replies.
+# Goal: replies that are consistent AND never cut off mid-sentence.
+# Clue: look at the T3 table (which temperature gave the most similar answers?)
+#       and T4 (what happened with max_tokens=15?).
+# ─────────────────────────────────────────────────────────────────────────────
+MY_TEMPERATURE = None   # ← put a number
+MY_MAX_TOKENS = None    # ← put a number
+
+# ─────────────────────────────────────────────────────────────────────────────
 # ★ STRETCH CHALLENGE — "Token Budget"  (edit only this prompt)
 # Meridian pays per output token and customers read on mobile. Make the reply:
 #   • 45 output tokens or fewer  • ends naturally (NOT cut off by max_tokens)
@@ -113,14 +122,18 @@ def basic(express=False):
         print(f"   │ {r['temperature']:^11} │ {r['similarity']:^10} │ {r['distinct']:^10} │")
     print("   └─────────────────────────────────────────┘")
 
-    if express:
-        note = "express catch-up run"
+    print("\n✏️  Your settings")
+    if MY_TEMPERATURE is None or MY_MAX_TOKENS is None:
+        print("   Set MY_TEMPERATURE and MY_MAX_TOKENS at the top of this file, save, run again.")
+        ok = False
     else:
-        note = input("\n✍  In one line: which setting would you pick for a bank's complaint replies, and why?\n   > ")
-        while len(note.split()) < 6:
-            note = input("   Please write at least 6 words (setting + reason):\n   > ")
-    checks["Your recommendation written (6+ words)"] = express or len(note.split()) >= 6
-    details.update({"sweep": rows, "recommendation": note})
+        outs = [ask(user, temperature=MY_TEMPERATURE, max_tokens=MY_MAX_TOKENS) for _ in range(2)]
+        consistent = MY_TEMPERATURE <= 0.3
+        complete = all(o[1] == "stop" for o in outs)
+        print(f"   consistent (temp ≤ 0.3): {'✅' if consistent else '❌'}   never cut off: {'✅' if complete else '❌'}")
+        ok = consistent and complete
+    checks["Your settings: consistent and not cut off"] = express or ok
+    details.update({"sweep": rows, "my_settings": [MY_TEMPERATURE, MY_MAX_TOKENS]})
     return all(checks.values()), checks, details
 
 

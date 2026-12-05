@@ -23,7 +23,10 @@ from _shared.progress import save_result    # noqa: E402
 DATA = Path(__file__).parent / "data"
 
 # ── 1. The contract. Pydantic REJECTS anything outside these values. ─────────
-AccountType = Literal["debit_card", "credit_card", "savings_account", "personal_loan", "mortgage", "unknown"]
+# ✏️ YOUR TURN (basic): one account type is missing from this list, so one
+#    message can never be labelled correctly. Run once, find the message that
+#    fails (Clue: someone asking about a home loan), add the missing value, run again.
+AccountType = Literal["debit_card", "credit_card", "savings_account", "personal_loan", "unknown"]
 Intent = Literal["card_issue", "account_access", "loan_inquiry", "complaint", "general_question", "fraud_report"]
 
 
@@ -109,6 +112,7 @@ def basic(express=False):
     valid = acc_ok = intent_ok = 0
     retry_worked = False
     records = []
+    home = None
     for m in msgs:
         try:
             rec, retries = extract_request(m["message"], corrupt_first_try=(m["id"] == 1))
@@ -117,6 +121,8 @@ def basic(express=False):
             acc_ok += rec.account_type == m["expected"]["account_type"]
             intent_ok += rec.intent == m["expected"]["intent"]
             records.append(rec.model_dump())
+            if m["id"] == 5:
+                home = rec.account_type
             print(f"   #{m['id']:<2} ✅ {rec.name[:14]:<14} {rec.account_type:<16} {rec.intent:<17} {rec.urgency}")
         except Exception as e:
             print(f"   #{m['id']:<2} ❌ {e}")
@@ -126,6 +132,8 @@ def basic(express=False):
     checks["9+ of 10 records schema-valid"] = valid >= 9
     checks["Retry recovered a malformed response"] = retry_worked
     checks["7+ account types match"] = acc_ok >= 7
+    checks["✏️ Home-loan message labelled correctly"] = express or (
+        "mortgage" in AccountType.__args__ and home == "mortgage")
     checks["6+ intents match"] = intent_ok >= 6
     details.update({"valid": valid, "account_match": acc_ok, "intent_match": intent_ok, "records": records[:3]})
     return all(checks.values()), checks, details

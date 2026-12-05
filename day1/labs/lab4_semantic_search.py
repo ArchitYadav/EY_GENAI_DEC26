@@ -54,6 +54,15 @@ def keyword_scores(query, docs):
     return np.array([len(q & set(words(d))) / max(len(q), 1) for d in docs])
 
 
+# ✏️ YOUR TURN (basic): write 2 questions the way a real customer would ask,
+#    and the passage id that should answer each. Clue: the T2 run prints all
+#    passage ids. Use your own words, not the policy's words.
+MY_QUESTIONS = [
+    ("", 0),   # ("your question", passage_id)
+    ("", 0),
+]
+
+
 def basic(express=False):
     # T1 ── Meaning becomes geometry.
     print("\nT1 · Which sentence is closest to the query?")
@@ -86,14 +95,24 @@ def basic(express=False):
     print(f"   hit@1 keyword {kw1}/8 · semantic {sem1}/8 · semantic hit@3 {sem3}/8")
     print("   ➜ Where did keyword search WIN or tie? (hint: exact codes like UPI-U30)")
 
-    if not express:
-        mine = input("\n🔎 Try your own question (Enter to skip): ").strip()
-        if mine:
-            for j in np.argsort(-cosine(embed([mine])[0], P))[:3]:
-                print(f"   → {passages[j]['text'][:100]}...")
+    print("\n   Passage ids:")
+    for p in passages:
+        print(f"   {p['id']:>3}  {p['text'][:80]}")
+
+    print("\n✏️  Your questions")
+    mine_ok = 0
+    qs = [(q.strip(), pid) for q, pid in MY_QUESTIONS if len(q.split()) >= 5]
+    if len(qs) < 2:
+        print("   Fill MY_QUESTIONS at the top of basic(): 2 questions (5+ words) with their passage id.")
+    for q, pid in qs:
+        top = [passages[j]["id"] for j in np.argsort(-cosine(embed([q])[0], P))[:3]]
+        hit = pid in top
+        mine_ok += hit
+        print(f"   {'✅' if hit else '❌'} {q[:60]}  → top-3 {top} (want {pid})")
 
     checks = {"Semantic search finds the answer in top-3 for 7+/8": sem3 >= 7,
-              "Keyword baseline compared": True}
+              "Keyword baseline compared": True,
+              "✏️ Your 2 questions found the right policy": express or mine_ok >= 2}
     return all(checks.values()), checks, {"kw_hit1": kw1, "sem_hit1": sem1, "sem_hit3": sem3}
 
 
