@@ -350,7 +350,7 @@ const LEVELS = {
     {q:"You switch to a different embedding model. What must you do?",o:["Nothing","Re-embed queries only","Re-embed every document with the new model","Normalise the old vectors"],a:2,w:"Vectors from different models live in different spaces. Mixing them gives nonsense scores."}],
    lab:{cmd:"python day1/labs/lab4_semantic_search.py",stretch_cmd:"python day1/labs/lab4_semantic_search.py --stretch",basic:"Embed 14 policies, keyword vs semantic on 8 questions, top-3 search.",stretch:"Chunk a 900-word handbook: tune size/overlap/mode/alpha → 5/6 top-1 hits with chunks ≤120 words."}},
  L5:{icon:"🏦",title:"Case Study",sub:"Triage Desk · individual",lv:"Level 5",
-   h:"Meridian Triage Desk",p:"Your manager's prototype scores 3/12 on the acceptance test. Compliance signs off at 9/12. Fix it with the parts you built today.",
+   h:"Meridian Triage Desk",p:"Your manager's prototype fails the acceptance test. Compliance signs off at 9/12. Fix it with the parts you built today.",
    chips:["⏱ 90 min","Individual","The acceptance test decides"],
    widgets:["router"],
    quiz:[

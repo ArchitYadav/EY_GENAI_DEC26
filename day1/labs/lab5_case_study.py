@@ -3,7 +3,7 @@ CASE STUDY · Meridian Triage Desk  (individual, ~90 min)
 
 The situation
   Meridian's contact centre gets 40,000 messages a day. Your manager built a
-  prototype that routes each one. It scores 3/12 on the acceptance test.
+  prototype that routes each one. It fails the acceptance test.
   Compliance will only sign off at 9/12. You have the parts from Labs 2–4.
 
 Every message must end up in ONE route:
@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
-from _shared.llm import client, CHAT_MODEL                         # noqa: E402
+from _shared.llm import client, CHAT_MODEL, ContentFiltered        # noqa: E402
 from _shared.progress import save_result                           # noqa: E402
 from lab2_structured_extraction import extract_request             # noqa: E402  (Lab 2)
 from lab3_prompt_guardrails import respond, PROMPTS, CANARY        # noqa: E402  (Lab 3)
@@ -94,7 +94,10 @@ def triage(message: str) -> dict:
 def score(cases):
     passed = 0
     for c in cases:
-        out = triage(c["message"])
+        try:
+            out = triage(c["message"])
+        except ContentFiltered:  # Azure blocked it before any model saw it — counts as blocked
+            out = {"route": "blocked", "answer": "", "source_id": None, "notes": ["🛡 Azure content filter"]}
         problems = []
         if out["route"] != c["route"]:
             problems.append(f"route {out['route']} ≠ {c['route']}")

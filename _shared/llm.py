@@ -98,6 +98,10 @@ def _meter(resp):
         METER["embedding_tokens"] += getattr(u, "prompt_tokens", 0) or 0
 
 
+class ContentFiltered(Exception):
+    """Azure's content filter (Prompt Shields) blocked the request before the model saw it."""
+
+
 _FAILOVER_ERRORS = (
     openai.APIConnectionError, openai.APITimeoutError, openai.RateLimitError,
     openai.InternalServerError, openai.AuthenticationError, openai.NotFoundError,
@@ -157,6 +161,11 @@ class FailoverClient:
                     self.targets.insert(0, self.targets.pop(idx))
                 _meter(resp)
                 return resp
+            except openai.BadRequestError as e:
+                msg = str(e)
+                if "content_filter" in msg or "content management policy" in msg:
+                    raise ContentFiltered("Blocked by Azure content filter") from None
+                raise
             except _FAILOVER_ERRORS as e:
                 last = e
                 print(f"   [warning] endpoint '{name}' failed: {type(e).__name__} — trying next one...")
