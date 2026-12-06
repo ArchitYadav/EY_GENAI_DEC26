@@ -38,7 +38,7 @@ a{color:var(--teal)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:6px;vertical-align:middle}
 .dot.ok{background:var(--green)}
 /* layout */
-.wrap{display:grid;grid-template-columns:250px 1fr;gap:28px;max-width:1320px;margin:0 auto;padding:26px}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1320px;margin:0 auto;padding:26px}
 .rail{position:sticky;top:76px;align-self:start}
 .node{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid transparent;margin-bottom:8px;cursor:pointer;background:var(--panel)}
 .node:hover{border-color:var(--line)}
@@ -63,12 +63,17 @@ a{color:var(--teal)}
 .sec h2{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:8px}
 .sec .sub{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.55}
 .why{border-color:rgba(96,165,250,.45);background:linear-gradient(180deg,rgba(96,165,250,.08),transparent),var(--panel)}
-.whyg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.whyg b{color:var(--blue);font-size:13px;letter-spacing:.5px;text-transform:uppercase}.whyg p{margin:6px 0 0;line-height:1.65}
+.whyg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.whyg b{color:var(--blue);font-size:13px;letter-spacing:.5px;text-transform:uppercase}.whyg p{margin:6px 0 0;line-height:1.65}
 @media(max-width:980px){.whyg{grid-template-columns:1fr}}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,.15);color:var(--amber)}
 .tag.done{background:rgba(52,211,153,.15);color:var(--green)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .span2{grid-column:1/-1}
+/* small VM screens: never wider than the window */
+#main,.sec,.card,.hero{min-width:0;overflow-wrap:anywhere}
+code{white-space:normal;overflow-wrap:anywhere}
+.cmd{max-width:100%;overflow-x:auto}
+@media(max-width:1250px){.grid2{grid-template-columns:minmax(0,1fr)}.whyg{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:210px minmax(0,1fr);gap:18px;padding:16px}}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.rail{position:static}.grid2{grid-template-columns:1fr}.xpwrap{display:none}}
 /* widgets */
 textarea,input[type=text],select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
