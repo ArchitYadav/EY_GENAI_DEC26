@@ -64,6 +64,14 @@ a{color:var(--teal)}
 .sec .sub{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.55}
 .why{border-color:rgba(96,165,250,.45);background:linear-gradient(180deg,rgba(96,165,250,.08),transparent),var(--panel)}
 .whyg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.whyg b{color:var(--blue);font-size:13px;letter-spacing:.5px;text-transform:uppercase}.whyg p{margin:6px 0 0;line-height:1.65}
+.whyg ul,.hbox ul{margin:8px 0 0;padding-left:18px}.whyg li,.hbox li{margin:0 0 8px;line-height:1.6}
+.heroinfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:18px}
+.hbox{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14.5px}
+.hlab{font-weight:700;font-size:13px;letter-spacing:.4px;color:var(--teal);margin-bottom:4px}
+.card.edit{border-left:4px solid var(--amber)}.card.app{border-left:4px solid var(--blue)}
+.sec.lab ol li{margin-bottom:8px}
+.q .stem{margin-bottom:10px;line-height:1.55}.q{margin-bottom:18px}
+p{max-width:78ch}
 @media(max-width:980px){.whyg{grid-template-columns:1fr}}
 .tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:rgba(251,191,36,.15);color:var(--amber)}
 .tag.done{background:rgba(52,211,153,.15);color:var(--green)}
@@ -527,8 +535,8 @@ function go(id){CUR=id; if(id!=="END"&&!S.levels[id].opened_at){S.levels[id].ope
 function renderLevel(id){
   const L=LEVELS[id], st=S.levels[id];
   const wDone=k=>st.widgets[k]?`<span class="tag done">+20 ✓</span>`:`<span class="tag">+20 XP</span>`;
-  let html=`<section class="hero"><div class="lv">${L.lv} ${st.fast_tracked?"· ⚡ opened by trainer code (you can still earn XP here)":st.carried?"· ✓ done on the other page":""}</div><h1>${L.h}</h1><p>${L.p}</p><div class="chips">${L.chips.map(c=>`<span class="chip">${c}</span>`).join("")}</div>${L.work?`<div class="card small" style="margin:12px 0 0">💼 <b>Where you use this at work:</b> ${L.work}${L.java?`<br>☕ <b>If you know Java:</b> ${L.java}`:""}</div>`:""}</section>`;
-  if(L.why) html+=`<section class="sec why"><h2>🧭 What are we doing, and why?</h2><div class="whyg"><div><b>What</b><p>${L.why[0]}</p></div><div><b>Why it matters</b><p>${L.why[1]}</p></div><div><b>Think of it like</b><p>${L.why[2]}</p></div></div></section>`;
+  let html=`<section class="hero"><div class="lv">${L.lv} ${st.fast_tracked?"· ⚡ opened by trainer code (you can still earn XP here)":st.carried?"· ✓ done on the other page":""}</div><h1>${L.h}</h1><p>${L.p}</p><div class="chips">${L.chips.map(c=>`<span class="chip">${c}</span>`).join("")}</div>${L.work?`<div class="heroinfo"><div class="hbox"><div class="hlab">💼 Where you use this at work</div><ul>${L.work.split(/;\s+/).map(x=>`<li>${x.replace(/\.$/,"")}</li>`).join("")}</ul></div>${L.java?`<div class="hbox"><div class="hlab">☕ If you know Java</div><ul>${L.java.split(/\.\s+(?=[A-Z])/).map(x=>`<li>${x.replace(/\.$/,"")}</li>`).join("")}</ul></div>`:""}</div>`:""}</section>`;
+  if(L.why) html+=`<section class="sec why"><h2>🧭 What are we doing, and why?</h2><div class="whyg">${["What","Why it matters","Think of it like"].map((t,i)=>`<div><b>${t}</b><ul>${L.why[i].split(/(?<=\.)\s+(?=[A-Z])/).map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></section>`;
   html+=`<div class="grid2">`+L.widgets.map(w=>`<section class="sec ${W[w].wide?"span2":""}" id="w_${w}"><h2>${W[w].title} ${wDone(w)}</h2><p class="sub">${W[w].sub}</p><div class="wbody"></div></section>`).join("")+`</div>`;
   if(L.quiz.length){
     html+=`<section class="sec"><h2>🎯 Quick questions <span class="tag">30 XP each · get 2 of 3 right</span></h2><p class="sub">The answers are in the activities above. A wrong answer only costs XP.</p>`+
@@ -537,8 +545,8 @@ function renderLevel(id){
   const lab=L.lab, labId=id;
   html+=`<section class="sec lab"><h2>🧪 Lab <span class="tag">basic 100 · extra challenge 150</span></h2>
    ${L.guide?`<div class="card small"><b>📋 What this lab does</b><ol style="margin:6px 0 0;padding-left:18px">${L.guide.map(g=>`<li>${g}</li>`).join("")}</ol>${L.look?`<div style="margin-top:6px">👀 <b>Look for:</b> ${L.look}</div>`:""}</div>`:""}
-   ${lab.edit?`<div class="card small">✏️ <b>Your one edit (basic):</b> ${lab.edit}</div>`:""}
-   ${L.app?`<div class="card small">🖥️ <b>Try it in the app:</b> ${L.app}</div>`:""}
+   ${lab.edit?`<div class="card small edit"><div class="hlab">✏️ Your one edit (basic)</div>${lab.edit}</div>`:""}
+   ${L.app?`<div class="card small app"><div class="hlab">🖥️ Try it in the app</div>${L.app}</div>`:""}
    <p class="sub">How to do it: 1) Copy the command below and run it in the VS Code terminal. 2) When it says PASSED, select the code with the mouse, right-click, Copy. 3) Paste it in the box below and click Verify.</p>${cmd(lab.cmd)}
    <div class="tiers">
     <div class="tier ${st.lab_basic?"done":""}"><h3>🟢 Basic</h3><p>${lab.basic}</p>${st.lab_basic?`<b style="color:var(--green)">✓ Verified</b>`:`<div class="in"><input type="text" id="pb" placeholder="${labId}B-XXXXX"><button class="btn primary" id="vb">Verify</button></div>`}</div>
