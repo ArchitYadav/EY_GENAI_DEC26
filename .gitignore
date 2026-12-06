@@ -8,3 +8,6 @@ __pycache__/
 day*_quest*.json
 progress/*.json
 submissions/**/*.json
+day*/labs/.chroma/
+day*/labs/.runs/
+.streamlit/credentials.toml

@@ -1,5 +1,5 @@
 """
-Joined late? Run:   python catchup.py
+Joined late? Run:   python catchup.py          (today's day is picked by date; or --day 2)
 
 Runs the BASIC part of every Day-N lab you haven't passed yet, one after the
 other (about 5–8 minutes in total), then syncs. Meanwhile, follow the live
@@ -20,11 +20,20 @@ LABS = {
         "day1/labs/lab2_structured_extraction.py",
         "day1/labs/lab3_prompt_guardrails.py",
         "day1/labs/lab4_semantic_search.py"],
+    2: ["day2/labs/lab0_day2_check.py",
+        "day2/labs/lab1_langchain.py",
+        "day2/labs/lab2_vector_db.py",
+        "day2/labs/lab3_rag.py",
+        "day2/labs/lab4_rag_eval.py"],
 }
+DATES = {"2026-12-05": 1, "2026-12-06": 2, "2026-12-12": 3}
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--day", type=int, default=1)
-day = ap.parse_args().day
+ap.add_argument("--day", type=int)
+from datetime import date  # noqa: E402
+day = ap.parse_args().day or DATES.get(date.today().isoformat(), 1)
+if day not in LABS:
+    sys.exit(f"No catch-up list for Day {day} yet. Ask the trainer.")
 
 print(f"\n=== Catch-up · Day {day} ===")
 for i, script in enumerate(LABS[day]):

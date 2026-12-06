@@ -40,9 +40,14 @@ def _b36(n: int) -> str:
     return (s or "0").rjust(5, "0")[-5:]
 
 
-def proof_code(student_id: str, lab: str, tier: str) -> str:
+def day_salt(day: int = 1) -> str:
+    """Each day has its own salt, so a Day 1 code never works on a Day 2 page."""
+    return SALT if day == 1 else f"{SALT}-D{day}"
+
+
+def proof_code(student_id: str, lab: str, tier: str, day: int = 1) -> str:
     """tier: 'B' = basic, 'S' = stretch.  Same formula as the Quest page."""
-    return f"{lab}{tier}-" + _b36(_fnv(f"{student_id.strip().lower()}|{lab}|{tier}|{SALT}"))
+    return f"{lab}{tier}-" + _b36(_fnv(f"{student_id.strip().lower()}|{lab}|{tier}|{day_salt(day)}"))
 
 
 def _vm_id():
@@ -122,18 +127,18 @@ def save_result(day: int, lab: str, title: str, basic: bool, stretch: bool,
         print(f"   {'✅' if v else '❌'}  {k}")
     print(line)
     if record["basic_pass"]:
-        print(f"  BASIC PASSED → code:  {proof_code(gh, lab, 'B')}")
+        print(f"  BASIC PASSED → code:  {proof_code(gh, lab, 'B', day)}")
     else:
         print("  Basic not passed yet — fix the ❌ items above, save the file, run again.")
     if record["stretch_pass"]:
-        print(f"  EXTRA CHALLENGE PASSED → code:  {proof_code(gh, lab, 'S')}")
+        print(f"  EXTRA CHALLENGE PASSED → code:  {proof_code(gh, lab, 'S', day)}")
     print(f"  Tokens: {METER['prompt_tokens']} in / {METER['completion_tokens']} out / "
           f"{METER['embedding_tokens']} embed  ≈ ${usd_cost():.4f}")
     print(f"  Saved: {out.relative_to(ROOT)}")
     if record["basic_pass"] or record["stretch_pass"]:
         print("  NEXT:")
         print("   1. Select the code above with the mouse, right-click, Copy")
-        print(f"   2. Go to Chrome, Quest page, Level {lab[1:]}, the '🧪 Lab' box")
+        print(f"   2. Go to Chrome, Day {day} Quest page, Level {lab[1:]}, the '🧪 Lab' box")
         print("   3. Paste it in the Basic box (or Extra challenge box) and click Verify")
     print(line)
     return record

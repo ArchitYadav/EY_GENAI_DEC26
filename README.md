@@ -4,7 +4,8 @@ Everything runs on your lab desktop. No git, no setup — the files are already 
 
 ## Each half-day
 1. Open the Quest page from the desktop browser:
-   - Morning: `day1/day1_fn.html`  ·  Afternoon: `day1/day1_an.html`
+   - Day 1: `day1/day1_fn.html` · `day1/day1_an.html`
+   - Day 2: `day2/day2_fn.html` · `day2/day2_an.html`
    (or the link the trainer shares in chat)
 2. Pick your lab VM (e.g. hgenai07) at sign-in.
 3. Do each level: widgets → checkpoint → lab. Labs run in **Terminal (Labs)**:
@@ -16,6 +17,14 @@ Everything runs on your lab desktop. No git, no setup — the files are already 
    ```
 4. Paste each proof code into the Quest page.
 5. Click **⬇ Progress** after every level. The trainer collects it from your lab automatically.
+
+## Day 2
+```bash
+python day2/labs/lab0_day2_check.py          # Level 0
+streamlit run day2/app.py                    # today's app (second terminal) → http://localhost:8501
+python day2/labs/lab1_langchain.py           # Level 1 … lab5_case_study.py, lab6_mini_project.py
+```
+Mini project: `day2/mini_project/` (my_rag.py, my_golden.json, chat_app.py).
 
 ## Stuck?
 | Problem | Fix |
