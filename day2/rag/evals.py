@@ -72,8 +72,10 @@ JUDGE = ChatPromptTemplate.from_messages([
 def judge(g, res):
     ctx = "\n".join(h["chunk"].text for h in res.hits) or "(none)"
     try:
-        return (JUDGE | chat_model().with_structured_output(_Grade)).invoke(
-            {"q": g["q"], "ref": g["expected"], "ctx": ctx, "ans": res.answer})
+        d = pipeline.cached("judge", g["q"] + g["expected"] + ctx + res.answer, lambda: (
+            JUDGE | chat_model().with_structured_output(_Grade)).invoke(
+            {"q": g["q"], "ref": g["expected"], "ctx": ctx, "ans": res.answer}).model_dump())
+        return _Grade(**d)
     except Exception:
         return None
 
@@ -110,9 +112,11 @@ def check(g, res):
         if not ok:
             row["problems"].append("should say I don't know")
         row["passed"] = ok
-    if chunks and not _ALLOWED(chunks[0].doc.meta, row["role"]):
-        row["problems"].append(f"top source {chunks[0].citation} is {chunks[0].doc.meta.get('status')}/"
-                               f"{chunks[0].doc.meta.get('audience')} (wrong for a {row['role']})")
+    bad = [c for c in chunks if not _ALLOWED(c.doc.meta, row["role"])]
+    if bad:   # ANY source sent to the model must be current and allowed for this person, not just #1
+        c = bad[0]
+        row["problems"].append(f"source {c.citation} is {c.doc.meta.get('status')}/{c.doc.meta.get('audience')} "
+                               f"(wrong for a {row['role']}){' +' + str(len(bad) - 1) + ' more' if len(bad) > 1 else ''}")
         row["wrong_source"] = True
         row["passed"] = False          # an old or staff-only source is a compliance fail, even if the words look right
     else:

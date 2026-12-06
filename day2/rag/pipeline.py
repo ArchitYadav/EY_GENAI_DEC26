@@ -7,8 +7,12 @@ Java people: Config is a plain settings object (like a @ConfigurationProperties 
 """
 from __future__ import annotations
 
+import hashlib
+import json
+import os
 import time
 import uuid
+from pathlib import Path
 from dataclasses import dataclass, field, replace
 
 import chromadb
@@ -22,6 +26,33 @@ from .kb import chunk_docs
 from .search import BM25, rrf
 
 IDK = "I don't know based on Meridian's policy documents. I will pass this to a colleague."
+
+# ── answer cache: the same prompt (temperature 0) gives the same answer, so we save it on disk.
+#    Re-running an eval only calls Azure for NEW or CHANGED questions / prompts. Faster and cheaper.
+CACHE_FILE = Path(__file__).resolve().parents[2] / ".cache" / "llm_day2.json"
+_CACHE = None
+
+
+def cached(kind: str, key: str, make):
+    global _CACHE
+    if _CACHE is None:
+        try:
+            _CACHE = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            _CACHE = {}
+    k = kind + ":" + hashlib.sha1(key.encode()).hexdigest()
+    if k in _CACHE:
+        return _CACHE[k]
+    val = make()
+    _CACHE[k] = val
+    try:
+        CACHE_FILE.parent.mkdir(exist_ok=True)
+        tmp = CACHE_FILE.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(_CACHE), encoding="utf-8")
+        tmp.replace(CACHE_FILE)                      # atomic: the app and a lab can run together
+    except Exception:
+        pass
+    return val
 
 
 @dataclass
@@ -140,8 +171,8 @@ def rerank(q: str, res: Result):
     t0 = time.perf_counter()
     passages = "\n".join(f"[{k}] {h['chunk'].doc.title} · {h['chunk'].section}: {h['chunk'].text}" for k, h in enumerate(res.hits))
     try:
-        out = (RERANK | chat_model().with_structured_output(_Scores)).invoke({"q": q, "p": passages})
-        s = out.scores
+        s = cached("rerank", q + "\n" + passages,
+                   lambda: (RERANK | chat_model().with_structured_output(_Scores)).invoke({"q": q, "p": passages}).scores)
     except Exception:
         s = []
     for k, h in enumerate(res.hits):
@@ -184,7 +215,8 @@ def generate(q: str, cfg: Config, role: str, res: Result, prompt=None):
              "sources": format_sources(top) if cfg.grounded_prompt else "\n---\n".join(h["chunk"].text for h in top)}
     res.prompt = tmpl.format(**{k: v for k, v in vars_.items() if k in tmpl.input_variables})
     try:
-        res.answer = (tmpl | chat_model(max_tokens=250) | StrOutputParser()).invoke(vars_).strip()
+        res.answer = cached("answer", res.prompt,
+                            lambda: (tmpl | chat_model(max_tokens=250) | StrOutputParser()).invoke(vars_).strip())
     except Exception as e:
         if not is_content_filtered(e):
             raise
